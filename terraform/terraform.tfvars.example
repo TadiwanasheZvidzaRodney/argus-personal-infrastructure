@@ -1,0 +1,6 @@
+# Replace placeholders locally; actual *.tfvars files are Git-ignored.
+aws_profile         = "YOUR_PERSONAL_PROFILE"
+expected_account_id = "YOUR_12_DIGIT_PERSONAL_ACCOUNT"
+aws_region          = "us-west-2"
+create_bucket       = false
+# bucket_name = "YOUR_NEW_GLOBALLY_UNIQUE_BUCKET_NAME"

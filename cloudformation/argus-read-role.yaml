@@ -1,0 +1,58 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Reference Argus read-only role. Review a change set before any deployment.
+Parameters:
+  TenantId:
+    Type: String
+    AllowedPattern: "^tnt_[a-fA-F0-9-]+$"
+  TrustedPrincipalArn:
+    Type: String
+    Description: Exact IAM user or role ARN permitted to assume the discovery role.
+    AllowedPattern: "^arn:aws:iam::[0-9]{12}:(role|user)/[A-Za-z0-9+=,.@_/-]+$"
+  ExternalId:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    MaxLength: 128
+Resources:
+  DiscoveryRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Argus discovery only. No mutation or deployment privileges.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Ref TrustedPrincipalArn
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref ExternalId
+      Policies:
+        - PolicyName: DiscoveryReadOnly
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Resource: "*"
+                Action:
+                  - ec2:Describe*
+                  - ecs:Describe*
+                  - ecs:List*
+                  - elasticloadbalancing:Describe*
+                  - rds:Describe*
+                  - s3:ListAllMyBuckets
+                  - s3:GetBucketLocation
+                  - s3:GetEncryptionConfiguration
+                  - s3:GetBucketPublicAccessBlock
+                  - s3:GetBucketVersioning
+                  - iam:ListUsers
+                  - iam:ListRoles
+                  - iam:ListAccessKeys
+                  - tag:GetResources
+      Tags:
+        - Key: argus:tenant
+          Value: !Ref TenantId
+Outputs:
+  DiscoveryRoleArn:
+    Value: !GetAtt DiscoveryRole.Arn

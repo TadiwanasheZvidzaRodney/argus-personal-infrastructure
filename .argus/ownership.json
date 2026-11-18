@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "terraform_root": "terraform",
+  "cloudformation_templates": ["cloudformation/argus-read-role.yaml"],
+  "existing_resources_imported": false,
+  "existing_onboarding_stack_adopted": false,
+  "automated_aws_deployment": false,
+  "argus_pr_mode": "approved-draft-markdown-proposals"
+}
